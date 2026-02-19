@@ -602,10 +602,6 @@ function toggleStockColumn() {
   });
 }
 
-/* ===============================
-   FINAL PLACE ORDER
-================================= */
-
 function finalPlaceOrder() {
 
   if (cart.length === 0) {
