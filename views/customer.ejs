@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ff6b6b;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .welcome-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #ff6b6b;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            margin-right: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+
+        .vendor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .vendor-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .vendor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .vendor-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .vendor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .vendor-info h3 {
+            margin-bottom: 0.5rem;
+            color: #ff6b6b;
+        }
+
+        .vendor-type {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .vendor-details {
+            margin: 1rem 0;
+        }
+
+        .detail-item {
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .order-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .description-btn {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .description-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    margin: 5% auto;
+    padding: 2.5rem 3rem;   /* Increased padding */
+    border-radius: 20px;
+    width: 90%;
+    max-width: 700px;       /* Slightly bigger */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+/* Add spacing between all direct elements inside modal */
+.modal-content > * {
+    margin-bottom: 1.2rem;
+}
+
+/* Better spacing for form groups */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+/* Better input spacing */
+.form-group input,
+.form-group textarea {
+    margin-top: 0.5rem;
+}
+
+/* Space between buttons */
+.modal-content .btn {
+    margin-top: 1rem;
+    margin-right: 0.5rem;
+}
+
+/* Better table spacing */
+.modal .table {
+    border-collapse: separate !important;
+    border-spacing: 0 10px;   /* row gap */
+}
+
+/* Header spacing */
+.modal .table thead th {
+    padding: 12px 18px;
+    text-align: left;
+    font-weight: 600;
+}
+
+/* Body row spacing */
+.modal .table tbody td {
+    padding: 12px 18px;
+    vertical-align: middle;
+}
+
+/* Row background style */
+.modal .table tbody tr {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+}
+.modal .table th,
+.modal .table td {
+    min-width: 120px;
+}
+.modal .table td:nth-child(1) { min-width: 160px; } /* Name */
+.modal .table td:nth-child(2) { min-width: 200px; } /* Description */
+.modal .table td:nth-child(6) { min-width: 100px; } /* Quantity */
+.modal input[type="number"] {
+    width: 70px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: none;
+    text-align: center;
+}
+.modal .modal-body > * {
+    margin-bottom: 20px;
+}
+
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #ff6b6b;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ff6b6b;
+        }
+
+        .order-summary {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .dashboard-grid, .vendor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-actions {
+                flex-direction: column;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">CustomerApp</div>
+        <div class="nav-links">
+            <a href="#" onclick="showSection(event, 'dashboard')" class="active">Dashboard</a>
+            <a href="#" onclick="showSection(event, 'home')">Home</a>
+            <a href="#" onclick="showSection(event, 'profile')">Profile</a>
+            <a href="#" onclick="showSection(event, 'orders')">My Orders</a>
+            <a href="#" onclick="showSection(event, 'settings')">Settings</a>
+        </div>
+        <div class="user-info">
+            <span id="navbar-username">Welcome!</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="dashboard" class="section active">
+            <div class="welcome-section">
+                <h1>Welcome back, <span id="user-name">Customer</span>!</h1>
+                <p>Here's your dashboard overview. Manage your profile, view orders, and explore vendors.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="total-orders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="pending-orders">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="favorite-vendors">0</div>
+                    <div class="stat-label">Favorite Vendors</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Profile Complete</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid" style="margin-top: 2rem;">
+                <div class="card">
+                    <h2 class="card-title">Quick Actions</h2>
+                    <button class="btn" onclick="showSection(event, 'home')">Browse Vendors</button>
+                    <button class="btn" onclick="showSection(event, 'orders')">View Orders</button>
+                    <button class="btn" onclick="showSection(event, 'profile')">Edit Profile</button>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Recent Activity</h2>
+                    <div id="recent-activity">
+                        <p>No recent activity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="home" class="section">
+            <div class="welcome-section">
+                <h1>Browse Vendors & Shopkeepers</h1>
+                <p>Find the best vendors and shopkeepers in your area for milk, grocery, and other services.</p>
+            </div>
+
+            <input type="text" class="search-bar" placeholder="Search vendors by name, location, or service..." id="vendor-search" onkeyup="searchVendors()">
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterVendors(event, 'all')">All</button>
+                <button class="filter-btn" onclick="filterVendors(event, 'vendor')">Vendors</button>
+                <button class="filter-btn" onclick="filterVendors(event, 'shopkeeper')">Shopkeepers</button>
+                <button class="filter-btn" onclick="filterVendors(event, 'milk')">Milk</button>
+                <button class="filter-btn" onclick="filterVendors(event, 'grocery')">Grocery</button>
+                <button class="filter-btn" onclick="filterVendors(event, 'other')">Other</button>
+            </div>
+
+            <div class="vendor-grid" id="vendor-grid">
+                </div>
+        </div>
+
+        <div id="profile" class="section">
+            <div class="welcome-section">
+                <h1>My Profile</h1>
+                <p>Manage your personal information and account settings.</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2 class="card-title">Personal Information</h2>
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-email">Email</label>
+                            <input type="email" id="profile-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-phone">Phone Number</label>
+                            <input type="tel" id="profile-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-address">Address</label>
+                            <textarea id="profile-address" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">Update Profile</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Change Password</h2>
+                    <form id="password-form">
+                        <div class="form-group">
+                            <label for="current-password">Current Password</label>
+                            <input type="password" id="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-password">New Password</label>
+                            <input type="password" id="new-password" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-new-password">Confirm New Password</label>
+                            <input type="password" id="confirm-new-password" required>
+                        </div>
+                        <button type="submit" class="btn">Change Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders" class="section">
+            <div class="welcome-section">
+                <h1>My Orders</h1>
+                <p>Track and manage all your orders in one place.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Order History</h2>
+                <div id="orders-list">
+                    <p>No orders yet. <a href="#" onclick="showSection(event, 'home')" style="color: #ff6b6b;">Browse vendors to place your first order!</a></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings" class="section">
+            <div class="welcome-section">
+                <h1>Settings</h1>
+                <p>Customize your account preferences and notifications.</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2 class="card-title">Notifications</h2>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" checked> Email notifications
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" checked> SMS notifications
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox"> Push notifications
+                        </label>
+                    </div>
+                    <button class="btn">Save Preferences</button>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Account Actions</h2>
+                    <button class="btn">Download My Data</button>
+                    <button class="btn btn-danger">Delete Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- ORDER MODAL -->
+<div id="order-modal" class="modal">
+  <div class="modal-content">
+
+    <span class="close" onclick="closeModal('order-modal')">&times;</span>
+    <h4 class="mb-3">Place Product Order</h4>
+
+    <!-- Top Buttons -->
+    <div class="d-flex justify-content-between mb-3">
+      <button class="btn btn-outline-secondary btn-sm" onclick="toggleStockColumn()">
+        Toggle Stock
+      </button>
+
+      <button class="btn btn-primary btn-sm" onclick="openCart()">
+        View Cart (<span id="cart-count">0</span>)
+      </button>
+    </div>
+
+    <!-- Search Filter -->
+    <input type="text"
+           id="product-filter"
+           class="form-control mb-3"
+           placeholder="Search product by name...">
+
+    <!-- Product Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover table-sm">
+        <thead class="thead-light">
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th class="stock-column">Stock</th>
+            <th style="width:120px;">Quantity</th>
+          </tr>
+        </thead>
+        <tbody id="product-table-body">
+          <!-- Dynamic rows -->
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div id="cart-modal" class="modal">
+  <div class="modal-content">
+
+    <span class="close" onclick="closeModal('cart-modal')">&times;</span>
+    <h4 class="mb-3">Your Cart</h4>
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm">
+        <thead class="thead-dark">
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th class="stock-column">Stock</th>
+            <th style="width:120px;">Qty</th>
+            <th>Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="cart-body"></tbody>
+      </table>
+    </div>
+
+    <div class="text-right mt-3">
+      <h5>Total Amount: ₹<span id="grand-total">0</span></h5>
+      <button class="btn btn-success mt-2" onclick="finalPlaceOrder()">
+        Confirm Order
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+    <div id="description-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('description-modal')">&times;</span>
+            <h2>Vendor Details</h2>
+            <div id="description-content">
+                </div>
+        </div>
+    </div>
+      <script>
+    window.userData = <%- JSON.stringify(user || {}) %>;
+    console.log("User from EJS:", window.userData);
+   </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script src="/js/customer.js"></script>
+</body>
+</html>
