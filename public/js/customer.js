@@ -1,6 +1,8 @@
 let ALL_VENDOR = [];
 let vendors = []
 const USER = window.userData;
+let vendorProducts
+
 
   
         async function All_vendor_fetch() {
@@ -190,15 +192,6 @@ get_order();
             }
         }
 
-        function openOrderModal(vendorId) {
-            currentVendor = vendors.find(v => v.id === vendorId);
-            if (currentVendor) {
-                document.getElementById('ordering-vendor-name').textContent = currentVendor.name;
-                document.getElementById('ordering-service-name').textContent = currentVendor.service || 'a service'; // Display first service
-                document.getElementById('delivery-address').value = currentUser.address;
-                document.getElementById('order-modal').style.display = 'block';
-            }
-        }
 
         function showDescription(vendorId) {
             const vendor = vendors.find(v => v.id === vendorId);
@@ -326,124 +319,20 @@ get_order();
             }
         });
 
-        // document.getElementById('order-form').addEventListener('submit',async function(event) {
-        //     event.preventDefault();
-        //     if (currentVendor) {
-        //         const quantity = document.getElementById('order-quantity').value;
-        //         const items = document.getElementById('order-items').value;
-        //         const notes = document.getElementById('order-notes').value;
-        //         const deliveryAddress = document.getElementById('delivery-address').value;
-        //         const deliveryTime = document.getElementById('delivery-time').value;
-          
-        //     try {
-        //         console.log("USER:", USER);
-        //         console.log("Vendor:", currentVendor);
-
-        //         const newOrder = {
-        //             customerName : USER.name,
-        //             customer_id: USER._id,
-        //             vendor_id: currentVendor.id,
-        //             order_id: orders.length + 1,
-        //             vendorName: currentVendor.shopName || currentVendor.name,
-        //             service: currentVendor.service || "Milk Delivery",
-        //             items,
-        //             quantity: Number(quantity),
-        //             deliveryAddress,
-        //             deliveryTime: new Date(deliveryTime),
-        //             notes,
-        //             status: "pending",
-        //             orderDate: new Date().toISOString()
-        //         };
-
-        //         console.log("Sending Order:", newOrder);
-                
-        //         if (!deliveryTime || isNaN(new Date(deliveryTime).getTime())) {
-        //         Swal.fire({
-        //             icon: "error",
-        //             title: "Invalid delivery time",
-        //             text: "Please select a valid delivery date & time"
-        //         });
-        //         return;
-        //     }
-
-
-        //         const response = await fetch("/customer/orders", {
-        //             method: "POST",
-        //             headers: { "Content-Type": "application/json" },
-        //             body: JSON.stringify(newOrder)
-        //         });
-
-        //         const result = await response.json();
-
-        //         if (!response.ok) {
-        //             throw new Error(result.message || "Order failed");
-        //         }
-
-        //         Swal.fire({
-        //             title: "Success",
-        //             text: "Order placed successfully",
-        //             icon: "success"
-        //         });
-
-        //         console.log("Order saved:", result);
-
-        //     } catch (error) {
-        //         console.error("Order error:", error.message);
-
-        //         Swal.fire({
-        //             title: "Fail",
-        //             text: error.message || "Order not placed",
-        //             icon: "error"
-        //         });
-        //     }
-
-        //         alert('Order placed successfully!');
-        //         closeModal('order-modal');
-        //         loadDashboard();
-        //         loadOrders(); // Refresh orders section
-        //     }
-        // });
-
         function logout() {
             if (confirm('Are you sure you want to log out?')) {
                 alert('Logged out successfully!');
                 window.location.href = "/auth/logout";
             }
         }
-/* ===============================
-   SAMPLE VENDOR PRODUCTS DATA
-================================= */
 
-const vendorProducts = [
-  {
-    id: 1,
-    name: "Milk Packet",
-    description: "Fresh cow milk",
-    price: 55,
-    stock: 20,
-    category: "milk"
-  },
-  {
-    id: 2,
-    name: "Rice Bag",
-    description: "Basmati rice 5kg",
-    price: 665,
-    stock: 15,
-    category: "grocery"
-  }
-];
-
-/* ===============================
-   GLOBAL CART
-================================= */
 
 let cart = [];
 
-/* ===============================
-   MODAL OPEN / CLOSE
-================================= */
 
-function openOrderModal() {
+function openOrderModal(vendorId) {
+const vendor = ALL_VENDOR.find(v => v._id === vendorId);
+ vendorProducts = vendor.products
   document.getElementById("order-modal").style.display = "block";
   renderProducts(vendorProducts);
 }
@@ -484,9 +373,9 @@ function renderProducts(products) {
           <input type="number"
                  min="0"
                  max="${product.stock}"
-                 value="${getCartQuantity(product.id)}"
+                 value="${getCartQuantity(product._id)}"
                  class="form-control form-control-sm"
-                 onchange="updateCart(${product.id}, this.value)">
+                 onchange="updateCart('${product._id}', this.value)">
         </td>
       </tr>
     `;
@@ -516,8 +405,8 @@ document.addEventListener("input", function (e) {
 function updateCart(productId, quantity) {
   quantity = parseInt(quantity) || 0;
 
-  const product = vendorProducts.find(p => p.id === productId);
-  const existing = cart.find(item => item.id === productId);
+  const product = vendorProducts.find(p => p._id === productId);
+  const existing = cart.find(item => item._id === productId);
 
   if (quantity > 0) {
     if (existing) {
@@ -526,7 +415,7 @@ function updateCart(productId, quantity) {
       cart.push({ ...product, quantity });
     }
   } else {
-    cart = cart.filter(item => item.id !== productId);
+    cart = cart.filter(item => item._id !== productId);
   }
 
   updateCartCount();
@@ -573,7 +462,7 @@ function renderCart() {
                  max="${item.stock}"
                  value="${item.quantity}"
                  class="form-control form-control-sm"
-                 onchange="updateCart(${item.id}, this.value); renderCart();">
+                 onchange="updateCart('${item.id}', this.value); renderCart();">
         </td>
         <td>₹${total}</td>
         <td>
